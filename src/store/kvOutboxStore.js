@@ -18,7 +18,7 @@ const _lastScanAt = new Map();
 export class KvOutboxStore {
     constructor(kv, env) {
         this.kv = kv;
-        this.kind = 'kv';
+        this.kind = kv?.kind || 'kv';
         // TTL 可由 env.OUTBOX_TTL_MIN 覆盖（默认 6h）。索引剪枝与 KV expirationTtl 都用它。
         this.ttlMs = resolveTtlMs(env);
         this.ttlSec = Math.floor(this.ttlMs / 1000);

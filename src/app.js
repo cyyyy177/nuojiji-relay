@@ -28,7 +28,7 @@ import { normalizeSendCap, normalizeSendTimes } from './proactive/sendCap.js';
 import { mergeIncomingWindow } from './proactive/windowMerge.js';
 import { normalizeRandomSlots } from './util/randomSlots.js';
 
-const VERSION = '1.4.1';
+const VERSION = '1.4.2-do-store';
 // 這版中繼認得的功能模組（App「雲端功能」頁據此提示哪些要更新中繼）
 const MODULES = ['proactive', 'commitments', 'occasions', 'weather', 'moments', 'jobs', 'bridgeSchedule', 'qq', 'notices', 'jobNotify', 'bgGenerate', 'groupProactive'];
 
@@ -83,7 +83,7 @@ export function createApp() {
     // 每个请求懒初始化 store（Workers 每次 fetch 都新 env；Node 进程级缓存见下）
     const stores = { outbox: null, sub: null, proactive: null, kv: null };
     async function getStores(env) {
-        if (env && env.OUTBOX) {
+        if (env && (env.RELAY_STORE || env.OUTBOX)) {
             // Workers：KV 绑定每次都现取，store 实例无状态可重建
             return {
                 outbox: await createOutboxStore(env),

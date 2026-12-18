@@ -11,9 +11,12 @@
 //   put(key, value, { expirationTtl: 秒 }?)
 
 // Node 进程级单例（Workers 每次 fetch 新 env，KV 绑定本就共享，不缓存）。
+import { DoKvStore, hasDoStore } from './doKvStore.js';
+
 let _nodeSingleton = null;
 
 export async function createKvStore(env) {
+    if (hasDoStore(env)) return new DoKvStore(env);
     if (env && env.OUTBOX && typeof env.OUTBOX.put === 'function') {
         return env.OUTBOX;
     }

@@ -6,6 +6,8 @@
 // 环境变量：VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY（base64url 裸 EC P-256 密钥）/ VAPID_SUBJECT(mailto:)
 //   生成：npx web-push generate-vapid-keys（只用它生成密钥，运行时不依赖该库）
 
+import { createKvStore } from '../store/kvStore.js';
+
 const enc = new TextEncoder();
 
 function b64urlToBytes(b64url) {
@@ -61,7 +63,7 @@ async function getVapid(env) {
     if (fromEnv) return fromEnv;
     const subject = env?.VAPID_SUBJECT || (typeof process !== 'undefined' ? process.env?.VAPID_SUBJECT : '') || 'mailto:relay@example.com';
 
-    const kv = env?.OUTBOX;
+    const kv = (env?.RELAY_STORE || env?.OUTBOX) ? await createKvStore(env) : null;
     if (kv && typeof kv.get === 'function') {
         const raw = await kv.get(VAPID_KV_KEY);
         if (raw) {

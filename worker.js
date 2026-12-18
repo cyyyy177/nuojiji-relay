@@ -9,6 +9,7 @@ import { runJobsTick } from './src/jobs/jobsTick.js';
 
 // 微信橋接的 Durable Object 類（wrangler.toml 的 [[durable_objects.bindings]] 指向它）
 export { WechatBridge } from './src/wechat/wechatDO.js';
+export { RelayStore } from './src/store/doKvStore.js';
 
 const app = createApp();
 

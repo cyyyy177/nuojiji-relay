@@ -29,3 +29,17 @@ class_name = "WechatBridge"
 [[migrations]]
 tag = "wechat-v1"
 new_sqlite_classes = ["WechatBridge"]
+
+# 通用存储迁到 Durable Object SQLite：KV 免费版每日写入 1000 次会被吃穿（500 丢消息）。
+# OUTBOX KV 绑定保留：旧数据读回退迁移 + 回滚兜底，新写入不再进 KV。
+[[durable_objects.bindings]]
+name = "RELAY_STORE"
+class_name = "RelayStore"
+
+[[migrations]]
+tag = "relay-store-v1"
+new_sqlite_classes = ["RelayStore"]
+
+[observability.logs]
+enabled = true
+invocation_logs = true

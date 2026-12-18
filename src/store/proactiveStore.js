@@ -18,6 +18,8 @@
 //
 // 🔒 promptTemplate 是手机端拼好的文本，后端只 String.replaceAll 占位符，不含任何提示词逻辑。
 
+import { DoKvStore, hasDoStore } from './doKvStore.js';
+
 export const PROACTIVE_WINDOW_CAP = 30;
 // 后端 cron 触发后的最小静默（防 1 分钟 cron 连发；与手机端冷却独立）
 export const BACKEND_FIRE_COOLDOWN_MS = 20 * 60 * 1000;
@@ -34,6 +36,7 @@ export function makePairKey(inboxId, userId, charId) {
 let _nodeSingleton = null;
 
 export async function createProactiveStore(env) {
+    if (hasDoStore(env)) return new KvProactiveStore(new DoKvStore(env));
     if (env && env.OUTBOX && typeof env.OUTBOX.put === 'function') {
         return new KvProactiveStore(env.OUTBOX);
     }

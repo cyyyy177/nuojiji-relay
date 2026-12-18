@@ -4,9 +4,12 @@
 //
 // 为简单起见，Phase 1 用独立的轻量实现，共享 createOutboxStore 选出的后端种类判断。
 
+import { DoKvStore, hasDoStore } from './doKvStore.js';
+
 let _nodeSingleton = null;
 
 export async function createSubStore(env) {
+    if (hasDoStore(env)) return new KvSubStore(new DoKvStore(env));
     if (env && env.OUTBOX && typeof env.OUTBOX.put === 'function') {
         return new KvSubStore(env.OUTBOX);
     }

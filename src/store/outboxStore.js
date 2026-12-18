@@ -11,6 +11,8 @@
 // TTL 默认 6 小时（手机离线/没排水超过这个时长，结果会被清掉 → 丢失）。
 //   从 45min 调大到 6h：大陆用户常隔很久才打开 App（且中继域名可能时通时不通），45min 太短，
 //   一觉醒来 outbox 已被清 = 「推送有、点进去没消息」的次因。可用环境变量 OUTBOX_TTL_MIN 覆盖。
+import { DoKvStore, hasDoStore } from './doKvStore.js';
+
 export const DEFAULT_TTL_MS = 6 * 60 * 60 * 1000;
 
 // 从 env 解析 TTL（分钟）→ 毫秒；非法/缺省回退 DEFAULT_TTL_MS。KV expirationTtl 最低 60s。
@@ -28,6 +30,10 @@ let _nodeSingleton = null;
 
 export async function createOutboxStore(env) {
     // Workers 环境：env.OUTBOX 是 KV 绑定（本就共享，不缓存）
+    if (hasDoStore(env)) {
+        const { KvOutboxStore } = await import('./kvOutboxStore.js');
+        return new KvOutboxStore(new DoKvStore(env), env);
+    }
     if (env && env.OUTBOX && typeof env.OUTBOX.put === 'function') {
         const { KvOutboxStore } = await import('./kvOutboxStore.js');
         return new KvOutboxStore(env.OUTBOX, env);
